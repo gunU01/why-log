@@ -1,6 +1,7 @@
 """Ask the model for decisions, then keep only what the conversation can back up."""
 import json
 import re
+import unicodedata
 
 from .model import ModelError
 
@@ -45,7 +46,8 @@ def merge(found, earlier, ask):
 
 
 def _clean(value, limit):
-    value = re.sub(r"\]\([^)]*\)", "]", value if isinstance(value, str) else "")
+    value = "".join(c for c in value if c.isspace() or unicodedata.category(c) not in ("Cc", "Cf")) if isinstance(value, str) else ""
+    value = re.sub(r"\]\([^)]*\)", "]", value)
     value = re.sub(r"https?://\S+", "", value).replace("<", "(").replace(">", ")")
     return " ".join(value.split())[:limit]
 

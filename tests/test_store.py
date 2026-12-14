@@ -34,7 +34,7 @@ class StoreTest(unittest.TestCase):
         new = self.add(title="PostgreSQL을 쓴다", supersedes=old)
         edit = self.store.edit_path(new)
         edit.write_text(edit.read_text().replace("# PostgreSQL을 쓴다", "# 고친 제목"))
-        self.store.approve(new)
+        self.store.approve(new, replace=True)
         got = {r["id"]: r for r in self.store.approved()}
         self.assertEqual((got[old]["status"], got[new]["status"], got[new]["title"]), ("superseded", "approved", "고친 제목"))
         self.assertEqual(self.store.inbox(), [])

@@ -37,7 +37,7 @@ class HookTest(Base):
         for event in ("SessionStart", "SessionEnd"):
             self.assertEqual(len([c for c in commands(self.settings, event) if "why_log_hook.py" in c]), 1)
         self.assertTrue((self.tmp / "home" / "app" / "why_log" / "pipeline.py").exists())
-        self.assertIn("installed", Store(self.tmp / "home").state())
+        self.assertIsNotNone(Store(self.tmp / "home").installed())
         self.main("uninstall")
         self.assertEqual(json.loads(self.settings.read_text()), {"model": "x", "hooks": {"SessionEnd": [OTHER]}})
 

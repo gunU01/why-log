@@ -30,9 +30,7 @@ def install(store, settings):
                     ignore=shutil.ignore_patterns("__pycache__"))
     (app / SCRIPT).write_text(LAUNCHER, encoding="utf-8")
     set_hooks(settings, app, True)
-    state = store.state()
-    state.setdefault("installed", time.time())  # older sessions are never read
-    store.save_state(state)
+    store.mark_installed(time.time())  # older sessions are never read
     print(f"Installed. New sessions are processed after they end. Data: {store.root}")
 
 
@@ -43,19 +41,29 @@ def review(store):
     for number, record in enumerate(records, 1):
         rid = record["id"]
         while True:
-            path = store.edit_path(rid)
+            try:
+                path = store.edit_path(rid)
+            except KeyError:
+                break  # removed meanwhile
+            current = store.get(rid)
+            old = current and store.get(current.get("supersedes"))
             print(f"\n[{number}/{len(records)}] {record['kind']} · {record['project']}")
-            print(CONTROL.sub("", path.read_text(encoding="utf-8").partition("\n")[2]))
-            if record.get("supersedes"):
-                print(f"Replaces record {record['supersedes']}")
-            answer = input("(a)pprove (d)iscard (e)dit (s)kip (q)uit: ").strip().lower()
+            print(CONTROL.sub("", path.read_text(encoding="utf-8").partition("\n")[2] if current else path.read_text(encoding="utf-8")))
+            if not current:
+                print(f"This file cannot be read (its first line changed). Edit or discard it: {path}")
+            if old:
+                print(CONTROL.sub("", f"May replace: {old['title']}"))
+            choices = "(a)pprove (r)eplace the old one " if old else "(a)pprove "
+            answer = input(choices + "(d)iscard (e)dit (s)kip (q)uit: ").strip().lower()
             if answer == "e":
                 subprocess.call([*shlex.split(os.environ.get("EDITOR") or "vi"), str(path)])
                 continue
             if answer == "q":
                 return
-            if answer == "a":
-                store.approve(rid)
+            if answer in ("a", "r"):
+                if not current or (answer == "r" and not old):
+                    continue
+                store.approve(rid, replace=answer == "r")
             elif answer == "d":
                 store.discard(rid)
             elif answer != "s":
@@ -69,6 +77,8 @@ def status(store):
     print(f"model calls today: {state.get('calls', {}).get(datetime.now().strftime('%Y-%m-%d'), 0)}/{pipeline.DAILY_CALLS}")
     if (store.root / "paused").exists():
         print("paused")
+    for path in store.broken():
+        print(f"cannot be read: {path}")
     for path, why in state.get("pending", {}).items():
         print(f"not finished: {Path(path).stem[:8]} ({why})")
 

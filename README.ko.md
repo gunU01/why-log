@@ -18,7 +18,7 @@ python3 -m why_log install   # SessionStart, SessionEnd 훅 추가
 
 ## 사용
 
-`review`(승인, 버리기, 수정), `status`, `preview [파일]`, `pause`, `resume`, `uninstall`(훅만 제거, 기록은 남음)을 `python3 -m why_log <명령>`으로 실행합니다. 승인한 기록은 `~/.why-log/records/<프로젝트>/`에 있습니다.
+`review`(승인, 버리기, 수정, `r`은 승인하면서 옛 기록을 대체), `status`, `preview [파일]`, `pause`, `resume`, `uninstall`(훅만 제거, 기록은 남음)을 `python3 -m why_log <명령>`으로 실행합니다. 승인한 기록은 `~/.why-log/records/<프로젝트>/`에 있습니다.
 
 ## 컴퓨터 밖으로 나가는 것
 

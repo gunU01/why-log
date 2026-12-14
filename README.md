@@ -20,7 +20,7 @@ Only sessions changed after installing are read.
 
 | command | |
 |---|---|
-| `review` | approve, discard or edit what is waiting |
+| `review` | approve, discard or edit what is waiting; `r` approves and retires the record it replaces |
 | `status` | inbox, today's model calls, unfinished sessions |
 | `preview [file]` | the exact conversation text that would be sent |
 | `pause` / `resume` | stop and start processing |

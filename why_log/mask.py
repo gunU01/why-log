@@ -15,7 +15,11 @@ PATTERNS = [(kind, re.compile(rx, re.S)) for kind, rx in (
     ("discord-token", r"\b[MNO][A-Za-z0-9_-]{23,}\.[A-Za-z0-9_-]{6}\.[A-Za-z0-9_-]{27,}"),
     ("bearer", r"(?i:\bbearer)\s+[A-Za-z0-9._~+/=-]{16,}"),
     ("url-password", r"(?<=://)[^\s/:@]*:[^\s/@]+(?=@)"),
-    ("secret", r"(?i:password|passwd|secret|token|api[_-]?key|비밀번호|암호|토큰)\s*(?:[:=]|은|는)\s*[\"']?[A-Za-z0-9!@#$%^&*._+/=-]{6,}"),
+    ("auth-header", r"(?i:authorization)[\"']?\s*[:=]\s*[\"']?(?i:basic|bearer|token)\s+[!-~]{8,}"),
+    ("mysql-password", r"(?i:mysql)[^\n]{0,80}?\s-p[!-~]{4,}"),
+    ("secret-flag", r"--(?:token|password|secret|api-?key)[= ]+[!-~]{6,}"),
+    ("secret", r"(?i:password|passwd|pwd|pass(?![a-z])|secret|token|api[_-]?key|비밀번호|암호|토큰)[\w-]*[\"']?\s*(?:[:=]|은|는|\bis\b)\s*"
+               r"(?!\[REDACTED)(?:\"[^\"\n]{6,}\"|'[^'\n]{6,}'|[!-~]{6,})"),
     ("resident-number", r"(?<!\d)\d{6}-?[1-8]\d{6}(?!\d)"),
     ("account-number", r"(?i:계좌|account)\D{0,20}\d{2,6}-\d{2,6}-\d{2,8}"),
     ("phone", r"(?<!\d)01[016789]-?\d{3,4}-?\d{4}(?!\d)"),
@@ -32,7 +36,9 @@ def env_values(cwd):
             continue
         for line in path.read_text(encoding="utf-8", errors="replace").splitlines():
             name, sep, value = line.partition("=")
-            value = value.strip().strip("\"'")
+            value = value.strip()
+            quoted = re.match(r"([\"'])(.*?)\1", value)
+            value = quoted[2] if quoted else re.split(r"\s+#", value)[0]
             if sep and not name.lstrip().startswith("#") and len(value) >= 8:
                 values.add(value)
     return values

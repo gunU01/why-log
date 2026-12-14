@@ -20,11 +20,11 @@ def runner(stdout="", code=0, seen=None, error=None):
 class ModelTest(unittest.TestCase):
     def test_locked_down_call(self):
         seen = {}
-        with mock.patch.dict("os.environ", {"CLAUDE_X": "1", "ANTHROPIC_API_KEY": "k"}):
+        with mock.patch.dict("os.environ", {"CLAUDE_X": "1", "CLAUDECODE": "1"}):
             self.assertEqual(model.ask("p", "haiku", runner('ok {"items": []}', seen=seen)), {"items": []})
         self.assertEqual(seen["cmd"][1:], ["-p", "--model", "haiku", "--safe-mode", "--tools", "", "--strict-mcp-config", "--no-session-persistence"])
         self.assertEqual((seen["input"], seen["timeout"], seen["env"]["WHY_LOG"]), ("p", 300, "1"))
-        self.assertFalse([k for k in seen["env"] if k.startswith(("CLAUDE", "ANTHROPIC"))])
+        self.assertFalse([k for k in seen["env"] if k.startswith("CLAUDE")])
 
     def test_failures(self):
         for r in (runner("no json"), runner("{bad}"), runner('{"items": []}', code=1),

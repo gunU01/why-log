@@ -7,12 +7,16 @@ import subprocess
 import tempfile
 
 
+SIGN_IN = ("CLAUDE_CONFIG_DIR", "CLAUDE_CODE_USE_", "CLAUDE_CODE_OAUTH_TOKEN")
+
+
 class ModelError(Exception):
     """Carries no conversation text, so it is safe to log."""
 
 
 def ask(prompt, model, runner=subprocess.run):
-    env = {k: v for k, v in os.environ.items() if not k.startswith(("CLAUDE", "ANTHROPIC"))}
+    # drop the parent session's variables, keep the ones claude needs to sign in
+    env = {k: v for k, v in os.environ.items() if not k.startswith("CLAUDE") or k.startswith(SIGN_IN)}
     env["WHY_LOG"] = "1"  # keeps our own hook from firing on this call
     cmd = [shutil.which("claude") or "claude", "-p", "--model", model, "--safe-mode", "--tools", "",
            "--strict-mcp-config", "--no-session-persistence"]
