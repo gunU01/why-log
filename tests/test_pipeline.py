@@ -78,6 +78,14 @@ class ProcessTest(Base):
         self.assertIn(old, self.prompts[-1])
         self.assertEqual(len(self.prompts), 2)
 
+    def test_short_followup_is_kept_until_there_is_enough(self):
+        self.talk("짧지만 중요한 결정: PostgreSQL로 바꾸자")
+        pipeline.process(self.path, self.store, self.ask)
+        self.assertEqual(self.prompts, [])
+        self.talk(self.body())
+        pipeline.process(self.path, self.store, self.ask)
+        self.assertIn("중요한 결정", self.prompts[0])
+
     def test_similar_approved_record_is_marked_not_dropped(self):
         self.talk(self.body())
         pipeline.process(self.path, self.store, self.ask)

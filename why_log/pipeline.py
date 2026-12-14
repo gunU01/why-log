@@ -104,7 +104,10 @@ def process(path, store, ask=None):
         store.save_state(current)
 
     if not chunks:
-        finish(session.total_lines, 0, True)
+        # too short so far: keep the position, so a brief follow-up is read together with what comes next
+        text = "\n\n".join(session.turns)
+        short = not session.automated and 0 < len(text) < MIN_CHARS
+        finish(entry.get("lines", 0) if short else session.total_lines, 0, True)
         return 0
 
     secrets = env_values(session.cwd)
