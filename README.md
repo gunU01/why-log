@@ -9,7 +9,7 @@
 Needs Python 3.9+, macOS or Linux, and a signed-in [Claude Code](https://claude.com/claude-code). No other packages.
 
 ```bash
-git clone <this repository> why-log && cd why-log
+git clone https://github.com/gunU01/why-log && cd why-log
 python3 -m why_log preview   # see what would be sent; no model call
 python3 -m why_log install   # adds SessionStart and SessionEnd hooks
 ```

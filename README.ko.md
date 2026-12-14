@@ -9,7 +9,7 @@
 Python 3.9 이상, macOS 또는 Linux, 로그인된 Claude Code가 필요합니다. 다른 패키지는 없습니다.
 
 ```bash
-git clone <this repository> why-log && cd why-log
+git clone https://github.com/gunU01/why-log && cd why-log
 python3 -m why_log preview   # 보낼 내용 확인 (모델 호출 없음)
 python3 -m why_log install   # SessionStart, SessionEnd 훅 추가
 ```
